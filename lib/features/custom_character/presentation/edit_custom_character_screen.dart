@@ -371,9 +371,7 @@ class _EditCustomCharacterScreenState extends State<EditCustomCharacterScreen> {
         devilFruit: _devilFruitName,
         haki: mappedHaki.isNotEmpty ? mappedHaki : null,
         affiliations: _selectedAffiliations,
-        image: _imageUrlController.text.trim().isNotEmpty
-            ? _imageUrlController.text.trim()
-            : 'https://via.placeholder.com/300x400/FF6B6B/FFFFFF?text=Personagem+Customizado',
+        image: _imageUrlController.text.trim(),
         occupation: _selectedOccupations,
         fightingStyle: _fightingStyle,
         bounty: _bountyController.text.trim(),

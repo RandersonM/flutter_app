@@ -3,6 +3,16 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 
+/// `via.placeholder.com` was the app's fallback host until it went offline in
+/// 2024; stored data still carries those URLs, so they render as placeholders.
+const _deadPlaceholderHost = 'via.placeholder.com';
+
+bool isLoadableImageUrl(String? url) {
+  final trimmed = url?.trim() ?? '';
+  if (trimmed.isEmpty) return false;
+  return Uri.tryParse(trimmed)?.host != _deadPlaceholderHost;
+}
+
 class UniversalImage extends StatelessWidget {
   final String? imageUrl;
   final double? width;
@@ -25,7 +35,7 @@ class UniversalImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (imageUrl == null || imageUrl!.trim().isEmpty) {
+    if (!isLoadableImageUrl(imageUrl)) {
       return placeholder ?? _buildDefaultPlaceholder(context);
     }
 
