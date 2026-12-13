@@ -194,6 +194,18 @@ void main() {
       verify(() => firebaseAuth.signOut()).called(1);
     });
   });
+
+  group('AuthService lifecycle behaviour', () {
+    test('ends the profile streams once disposed', () async {
+      final changes = service.profileChanges.toList();
+      final failures = service.profileSyncFailures.toList();
+
+      await service.dispose();
+
+      expect(await changes, isEmpty);
+      expect(await failures, isEmpty);
+    });
+  });
 }
 
 class _MockEraser extends Mock implements IUserDataEraser {}

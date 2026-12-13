@@ -22,4 +22,7 @@ abstract class IUserStorageService {
 
   /// Deletes every box and database file of [uid] from the device.
   Future<void> deleteUserData(String uid);
+
+  /// Stops following sign-ins; the scope stays where it was.
+  Future<void> dispose();
 }

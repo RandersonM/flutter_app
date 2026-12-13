@@ -47,6 +47,12 @@ class UserStorageService implements IUserStorageService {
     );
   }
 
+  @override
+  Future<void> dispose() async {
+    await _authSubscription?.cancel();
+    _authSubscription = null;
+  }
+
   static String _scopeFor(String? uid) =>
       uid == null ? guestScope : uid.toLowerCase();
 

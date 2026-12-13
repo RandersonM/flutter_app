@@ -204,5 +204,26 @@ void main() {
       );
       expect(service.fcmToken, 'token-3');
     });
+
+    test('stops following token refreshes once disposed', () async {
+      await service.initialize();
+      final user = _MockUser();
+      when(() => user.uid).thenReturn('alice');
+      when(() => firebaseAuth.currentUser).thenReturn(user);
+
+      await service.dispose();
+      tokenRefresh.add('token-3');
+      await pumpEventQueue();
+
+      expect(tokenRefresh.hasListener, isFalse);
+      verifyNever(
+        () => firestore.createDocumentWithId(
+          collection: any(named: 'collection'),
+          documentId: any(named: 'documentId'),
+          data: any(named: 'data'),
+        ),
+      );
+      expect(service.fcmToken, 'token-1');
+    });
   });
 }

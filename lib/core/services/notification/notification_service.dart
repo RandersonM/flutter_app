@@ -168,6 +168,16 @@ class NotificationService implements INotificationService {
     }
   }
 
+  @override
+  Future<void> dispose() async {
+    await _foregroundSubscription?.cancel();
+    await _openedAppSubscription?.cancel();
+    await _tokenRefreshSubscription?.cancel();
+    _foregroundSubscription = null;
+    _openedAppSubscription = null;
+    _tokenRefreshSubscription = null;
+  }
+
   Future<void> _onTokenRefresh(String token) async {
     _fcmToken = token;
     debugPrint('NotificationService: FCM token refreshed');

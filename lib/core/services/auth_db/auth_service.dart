@@ -460,6 +460,12 @@ class AuthService implements IAuthService {
   @override
   Stream<void> get profileSyncFailures => _profileSyncFailures.stream;
 
+  @override
+  Future<void> dispose() async {
+    await _profileChanges.close();
+    await _profileSyncFailures.close();
+  }
+
   Future<void> _saveUser(UserModel user) async {
     await _box.put(_userKey, user);
   }

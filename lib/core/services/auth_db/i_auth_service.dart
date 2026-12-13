@@ -26,4 +26,7 @@ abstract class IAuthService {
   Stream<void> get profileSyncFailures;
   Future<void> clearCache();
   Map<String, dynamic> getServiceStatus();
+
+  /// Ends [profileChanges] and [profileSyncFailures].
+  Future<void> dispose();
 }

@@ -12,4 +12,7 @@ abstract class INotificationService {
   Future<void> saveTokenToFirestore(String userId);
 
   Future<void> clearToken();
+
+  /// Stops listening to messages and token refreshes.
+  Future<void> dispose();
 }
