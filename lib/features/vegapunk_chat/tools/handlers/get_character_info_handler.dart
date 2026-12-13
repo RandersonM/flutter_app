@@ -1,8 +1,8 @@
 import 'dart:convert';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-import 'package:opfan/features/home/data/repository/i_featured_character_repository.dart';
+import 'package:opfan/features/custom_character/data/models/custom_character_model.dart';
 import 'package:opfan/features/custom_character/data/repository/i_custom_character_repository.dart';
+import 'package:opfan/features/home/data/repository/i_featured_character_repository.dart';
 
 import '../models/tool_call.dart';
 import '../models/tool_result.dart';
@@ -22,6 +22,14 @@ class GetCharacterInfoHandler extends ToolHandler {
 
   final IFeaturedCharacterRepository _featuredCharacterRepository;
   final ICustomCharacterRepository _customCharacterRepository;
+
+  /// A name search can match several characters; the chat keeps ~1800 chars of
+  /// tool JSON, which fits about three of these records with a description.
+  static const int maxCharactersInPayload = 3;
+
+  /// Lore descriptions run to several paragraphs; the model only needs the
+  /// opening to answer, and the rest would push the other fields out.
+  static const int maxDescriptionChars = 400;
 
   @override
   String get name => 'getCharacterInfo';
@@ -77,31 +85,59 @@ class GetCharacterInfoHandler extends ToolHandler {
         );
       }
 
-      final combinedResults = [
-        ...featuredCharacters.map((c) => c.toFirestoreWithEnglishKeys()),
-        ...customCharacters.map((c) => c.toFirestoreWithEnglishKeys()),
-      ];
-
-      // Safely convert Timestamp objects to ISO strings for JSON encoding
-      final safeResults = combinedResults.map((map) {
-        final newMap = Map<String, dynamic>.from(map);
-        newMap.forEach((key, value) {
-          if (value is Timestamp) {
-            newMap[key] = value.toDate().toIso8601String();
-          } else if (value is DateTime) {
-            newMap[key] = value.toIso8601String();
-          }
-        });
-        return newMap;
-      }).toList();
+      final characters = [
+        ...featuredCharacters.map((c) => _serialize(c, source: 'featured')),
+        ...customCharacters.map((c) => _serialize(c, source: 'custom')),
+      ].take(maxCharactersInPayload).toList();
 
       return ToolResult.success(
         toolName: name,
-        content: jsonEncode({'characters': safeResults}),
+        content: jsonEncode({'characters': characters}),
       );
     } catch (e) {
       debugPrint('GetCharacterInfoHandler: error — $e');
       return ToolResult.error(toolName: name, reason: e.toString());
     }
   }
+
+  /// The model gets facts only: the image (a URL or a data URI of several
+  /// hundred KB) and the dates would fill its context before the description.
+  Map<String, dynamic> _serialize(
+    CustomCharacterModel character, {
+    required String source,
+  }) {
+    final style = character.fightingStyle;
+    return {
+      'source': source,
+      'name': character.name,
+      if (_hasText(character.nickname)) 'nickname': character.nickname,
+      if (_hasText(character.devilFruit)) 'devilFruit': character.devilFruit,
+      if (character.haki case final haki? when haki.isNotEmpty) 'haki': haki,
+      if (character.affiliations.isNotEmpty)
+        'affiliations': character.affiliations,
+      if (character.occupation.isNotEmpty) 'occupation': character.occupation,
+      if (style != null)
+        'fightingStyle': {
+          if (_hasText(style.name)) 'name': style.name,
+          'type': style.type,
+          if (style.weapons case final weapons? when weapons.isNotEmpty)
+            'weapons': weapons,
+          if (style.attacks case final attacks? when attacks.isNotEmpty)
+            'attacks': attacks,
+        },
+      if (character.bounty.isNotEmpty) 'bounty': character.bounty,
+      if (_hasText(character.crew)) 'crew': character.crew,
+      if (_hasText(character.status)) 'status': character.status,
+      if (_hasText(character.race)) 'race': character.race,
+      if (character.age != null) 'age': character.age,
+      if (_hasText(character.description))
+        'description': _truncate(character.description!),
+    };
+  }
+
+  static bool _hasText(String? value) => value != null && value.isNotEmpty;
+
+  static String _truncate(String text) => text.length <= maxDescriptionChars
+      ? text
+      : '${text.substring(0, maxDescriptionChars)}…';
 }
