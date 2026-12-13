@@ -32,11 +32,22 @@ paths:
 - `deleteAccount` signs in with Google again, erases the user's Firestore
   documents (`IUserDataEraser`), deletes the Auth user, then the local boxes and
   RAG databases. Firestore goes first because the rules deny deletes once the
-  Auth user is gone. No screen dispatches `AuthDeleteAccount` yet.
+  Auth user is gone. A `FirebaseAuthException` `requires-recent-login` or
+  `user-mismatch` (another Google account picked) becomes
+  `RecentSignInRequiredException`; backing out of the Google picker is
+  `CancelledByUserException`.
+- The profile screen's "Delete account" entry opens `DeleteAccountDialog`
+  (`lib/features/profile/presentation/widgets/`): the user types the localized
+  confirmation word, the dialog dispatches `AuthDeleteAccount` and closes on
+  `AccountDeleted` or `DeleteAccountFailed` (returning the failure, which the
+  profile screen shows as a snackbar). A refused deletion never reaches
+  `AuthError`: the bloc emits `DeleteAccountFailed(failure)` then the signed-in
+  state rebuilt from `IAuthService.currentUser`, and `AppWrapper` keeps the
+  current root through `DeletingAccount`/`DeleteAccountFailed`.
 - `AuthBloc` (`lib/core/auth/blocs/`) is a global lazy singleton. States: `Initial`,
   `Loading`, `Authenticated(user, isFirstLogin)`, `NeedsOnboarding`,
   `Unauthenticated`, `Error`, `ProfileUpdating/Updated/UpdateFailed`,
-  `DeletingAccount`, `AccountDeleted`. Every path that signs a user in (start, sign-in, Firebase
+  `DeletingAccount`, `AccountDeleted`, `DeleteAccountFailed(failure)`. Every path that signs a user in (start, sign-in, Firebase
   status change) picks `Authenticated` or `NeedsOnboarding` from
   `isProfileComplete`; a status change — or a sign-in call that returns late —
   for the uid already in the state is ignored, because Firebase replays the
@@ -120,7 +131,8 @@ screen goes. Dispatches `AuthProfileBodyUpdated` — no bloc of its own.
 ## Profile
 
 `/profile` (private): sign-out, theme and language switches (`ThemeCubit`,
-`LocaleCubit`), and "edit body profile" (pushes `/onboarding` with the user).
+`LocaleCubit`), "edit body profile" (pushes `/onboarding` with the user) and
+"delete account" (see Auth above; required by the App Store).
 
 The body profile feeds Zoro, Sanji and Vegapunk's `getUserProfile` tool — changing
 its fields affects all three.

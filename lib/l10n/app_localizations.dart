@@ -5815,6 +5815,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save your profile. Please try again.'**
   String get profileUpdateFailed;
+
+  /// Profile entry that opens the account deletion dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// Subtitle under the delete-account entry on the profile screen
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently remove your account and data'**
+  String get deleteAccountSubtitle;
+
+  /// Title of the account deletion confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountDialogTitle;
+
+  /// Explains what account deletion removes; must match what the auth service and user data eraser actually delete
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your OpFan account, your body profile, your crews and custom characters, your goals and workout assessments, and the Nami and Vegapunk data stored on this device. This cannot be undone.'**
+  String get deleteAccountDialogBody;
+
+  /// Note in the deletion dialog: Firebase requires a fresh Google sign-in before deleting the user
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be asked to sign in with Google again to confirm it\'s you.'**
+  String get deleteAccountReauthNote;
+
+  /// Word the user must type to enable the delete button; compared case-insensitively
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE'**
+  String get deleteAccountConfirmationWord;
+
+  /// Label of the confirmation text field in the deletion dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Type {word} to confirm'**
+  String deleteAccountTypeToConfirm(String word);
+
+  /// Destructive confirm button of the deletion dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteAccountConfirmButton;
+
+  /// Snackbar when the user backs out of the Google sign-in the deletion requires
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion cancelled.'**
+  String get deleteAccountCancelled;
+
+  /// Snackbar when Firebase refuses the deletion because the session is too old or a different Google account was picked
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again with the same Google account, then try deleting it again.'**
+  String get deleteAccountSignInAgain;
+
+  /// Snackbar for any other account deletion failure; the user stays signed in
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete your account. Please try again.'**
+  String get deleteAccountFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -3205,4 +3205,44 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get profileUpdateFailed =>
       'Não foi possível salvar seu perfil. Tente novamente.';
+
+  @override
+  String get deleteAccount => 'Excluir conta';
+
+  @override
+  String get deleteAccountSubtitle =>
+      'Remover sua conta e seus dados para sempre';
+
+  @override
+  String get deleteAccountDialogTitle => 'Excluir sua conta?';
+
+  @override
+  String get deleteAccountDialogBody =>
+      'Isso exclui para sempre sua conta no OpFan, seu perfil corporal, suas tripulações e personagens, suas metas e avaliações de treino, e os dados da Nami e do Vegapunk guardados neste aparelho. Não dá para desfazer.';
+
+  @override
+  String get deleteAccountReauthNote =>
+      'Você vai entrar com o Google de novo para confirmar que é você.';
+
+  @override
+  String get deleteAccountConfirmationWord => 'EXCLUIR';
+
+  @override
+  String deleteAccountTypeToConfirm(String word) {
+    return 'Digite $word para confirmar';
+  }
+
+  @override
+  String get deleteAccountConfirmButton => 'Excluir minha conta';
+
+  @override
+  String get deleteAccountCancelled => 'Exclusão da conta cancelada.';
+
+  @override
+  String get deleteAccountSignInAgain =>
+      'Entre de novo com a mesma conta Google e tente excluir outra vez.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Não foi possível excluir sua conta. Tente novamente.';
 }

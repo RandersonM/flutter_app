@@ -5031,5 +5031,55 @@
   "profileUpdateFailed": "Couldn't save your profile. Please try again.",
   "@profileUpdateFailed": {
     "description": "Snackbar shown when saving the body profile (onboarding or profile edit) fails; the user stays signed in."
+  },
+  "deleteAccount": "Delete account",
+  "@deleteAccount": {
+    "description": "Profile entry that opens the account deletion dialog"
+  },
+  "deleteAccountSubtitle": "Permanently remove your account and data",
+  "@deleteAccountSubtitle": {
+    "description": "Subtitle under the delete-account entry on the profile screen"
+  },
+  "deleteAccountDialogTitle": "Delete your account?",
+  "@deleteAccountDialogTitle": {
+    "description": "Title of the account deletion confirmation dialog"
+  },
+  "deleteAccountDialogBody": "This permanently deletes your OpFan account, your body profile, your crews and custom characters, your goals and workout assessments, and the Nami and Vegapunk data stored on this device. This cannot be undone.",
+  "@deleteAccountDialogBody": {
+    "description": "Explains what account deletion removes; must match what the auth service and user data eraser actually delete"
+  },
+  "deleteAccountReauthNote": "You'll be asked to sign in with Google again to confirm it's you.",
+  "@deleteAccountReauthNote": {
+    "description": "Note in the deletion dialog: Firebase requires a fresh Google sign-in before deleting the user"
+  },
+  "deleteAccountConfirmationWord": "DELETE",
+  "@deleteAccountConfirmationWord": {
+    "description": "Word the user must type to enable the delete button; compared case-insensitively"
+  },
+  "deleteAccountTypeToConfirm": "Type {word} to confirm",
+  "@deleteAccountTypeToConfirm": {
+    "description": "Label of the confirmation text field in the deletion dialog",
+    "placeholders": {
+      "word": {
+        "type": "String",
+        "example": "DELETE"
+      }
+    }
+  },
+  "deleteAccountConfirmButton": "Delete my account",
+  "@deleteAccountConfirmButton": {
+    "description": "Destructive confirm button of the deletion dialog"
+  },
+  "deleteAccountCancelled": "Account deletion cancelled.",
+  "@deleteAccountCancelled": {
+    "description": "Snackbar when the user backs out of the Google sign-in the deletion requires"
+  },
+  "deleteAccountSignInAgain": "Sign in again with the same Google account, then try deleting it again.",
+  "@deleteAccountSignInAgain": {
+    "description": "Snackbar when Firebase refuses the deletion because the session is too old or a different Google account was picked"
+  },
+  "deleteAccountFailed": "Couldn't delete your account. Please try again.",
+  "@deleteAccountFailed": {
+    "description": "Snackbar for any other account deletion failure; the user stays signed in"
   }
 }
