@@ -1,3 +1,8 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
 
 #include "Generated.xcconfig"
+
+// Xcode 27.1's lipo rejects `-verify_arch` with more than one arch, and the
+// Flutter 3.44 prepare pre-action reads the raw ARCHS ("arm64 x86_64"), so the
+// simulator build is pinned to one arch. Apple Silicon only.
+ARCHS[sdk=iphonesimulator*] = arm64
