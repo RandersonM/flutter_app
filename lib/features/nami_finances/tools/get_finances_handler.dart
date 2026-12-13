@@ -35,6 +35,12 @@ class GetFinancesHandler extends ToolHandler {
   /// fallback in NamiChatBloc) can reference it without an instance.
   static const String toolName = 'getFinances';
 
+  /// Most recent months carried in one payload. The chat injects at most
+  /// ~1800 chars of tool JSON and a serialized month takes ~350, so more than
+  /// this would be cut off anyway; the per-month list comes after the summary
+  /// so a cut drops the oldest months, never the totals.
+  static const int maxMonthsInPayload = 6;
+
   @override
   String get name => toolName;
 
@@ -87,7 +93,8 @@ class GetFinancesHandler extends ToolHandler {
       final List<NamiFinancesModel> records = [];
 
       if (monthsBack != null && monthsBack > 0) {
-        records.addAll(await _service.getLastMonthsFinances(monthsBack));
+        final recent = await _service.getLastMonthsFinances(monthsBack);
+        records.addAll(_newestFirst(recent).take(maxMonthsInPayload));
         for (final record in records) {
           monthPayloads.add(_serializeMonth(record.month, record));
         }
@@ -120,7 +127,6 @@ class GetFinancesHandler extends ToolHandler {
             'All monetary values are provided pre-formatted in the "*_formatted" '
             'fields. Quote those strings verbatim. Do NOT recompute or reformat '
             'any numbers.',
-        'months': monthPayloads,
         'summary': {
           'monthsCovered': agg.monthsCount,
           'totalIncome_formatted': FinanceMath.formatBrl(agg.totalIncome),
@@ -143,6 +149,7 @@ class GetFinancesHandler extends ToolHandler {
           'monthsTracked': accumulated['months'] ?? 0,
           'periodText': accumulated['periodText'] ?? '',
         },
+        'months': monthPayloads,
       };
 
       return ToolResult.success(toolName: name, content: jsonEncode(payload));
@@ -176,6 +183,9 @@ class GetFinancesHandler extends ToolHandler {
     }
     return DateTime(now.year, now.month);
   }
+
+  List<NamiFinancesModel> _newestFirst(List<NamiFinancesModel> records) =>
+      records.toList()..sort((a, b) => b.month.compareTo(a.month));
 
   String _monthKey(DateTime month) =>
       '${month.year}-${month.month.toString().padLeft(2, '0')}';

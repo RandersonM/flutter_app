@@ -187,6 +187,64 @@ void main() {
       expect(month['hasData'], isFalse);
       expect(month['month'], '2020-01');
     });
+
+    test(
+      'puts the summary before the months so a cut drops months first',
+      () async {
+        final service = _FakeFinancesService(
+          byMonth: {
+            for (var m = 1; m <= 5; m++)
+              '2026-${m.toString().padLeft(2, '0')}': _model(DateTime(2026, m)),
+          },
+          accumulated: {'totalSavings': 2500.0},
+        );
+        final handler = GetFinancesHandler(
+          financesService: service,
+          localeService: _FakeLocaleService('pt'),
+        );
+
+        final result = await handler.execute(
+          const ToolCall(name: 'getFinances', arguments: {'monthsBack': '5'}),
+        );
+
+        expect(
+          result.content.indexOf('"summary"'),
+          lessThan(result.content.indexOf('"months"')),
+        );
+        expect(
+          result.content.indexOf('"accumulatedReserves"'),
+          lessThan(result.content.indexOf('"months"')),
+        );
+      },
+    );
+
+    test('keeps only the newest months when more are asked for', () async {
+      final service = _FakeFinancesService(
+        byMonth: {
+          for (var m = 1; m <= 12; m++)
+            '2026-${m.toString().padLeft(2, '0')}': _model(DateTime(2026, m)),
+        },
+        accumulated: {'totalSavings': 6000.0},
+      );
+      final handler = GetFinancesHandler(
+        financesService: service,
+        localeService: _FakeLocaleService('pt'),
+      );
+
+      final result = await handler.execute(
+        const ToolCall(name: 'getFinances', arguments: {'monthsBack': '12'}),
+      );
+
+      final json = jsonDecode(result.content) as Map<String, dynamic>;
+      final months = (json['months'] as List).cast<Map<String, dynamic>>();
+      expect(months.length, GetFinancesHandler.maxMonthsInPayload);
+      expect(months.first['month'], '2026-12');
+      expect(months.last['month'], '2026-07');
+      expect(
+        json['summary']['monthsCovered'],
+        GetFinancesHandler.maxMonthsInPayload,
+      );
+    });
   });
 
   group('accumulated reserves period', () {
