@@ -10,11 +10,13 @@ class ThemeCubit extends Cubit<ThemeState> {
 
   Future<void> toggleTheme() async {
     await _themeService.persistToggle();
+    if (isClosed) return;
     emit(ThemeState(isDarkMode: _themeService.isDarkMode));
   }
 
   Future<void> setDarkMode(bool isDark) async {
     await _themeService.persistDarkMode(isDark);
+    if (isClosed) return;
     emit(ThemeState(isDarkMode: isDark));
   }
 }
