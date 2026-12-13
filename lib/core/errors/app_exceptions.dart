@@ -34,6 +34,15 @@ final class CancelledByUserException extends AppException {
   String toString() => 'CancelledByUserException';
 }
 
+/// Firebase refused a sensitive operation (account deletion) because the
+/// session is too old or the user signed in again with a different account.
+final class RecentSignInRequiredException extends AppException {
+  const RecentSignInRequiredException();
+
+  @override
+  String toString() => 'RecentSignInRequiredException';
+}
+
 /// A free-tier quota (Gemini, Tavily, ...) is used up for now.
 final class QuotaExceededException extends AppException {
   const QuotaExceededException();

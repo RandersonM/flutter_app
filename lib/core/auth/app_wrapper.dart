@@ -104,9 +104,12 @@ class _AppWrapperState extends State<AppWrapper> {
   }
 }
 
-/// A profile save does not change who is signed in, so the root stays put
-/// instead of rebuilding Home (or falling to Splash) mid-save.
+/// A profile save, or an account deletion still running or refused, does not
+/// change who is signed in, so the root stays put instead of rebuilding Home
+/// (or falling to Splash) midway.
 bool _keepsCurrentRoot(AuthState state) =>
     state is AuthProfileUpdating ||
     state is AuthProfileUpdated ||
-    state is AuthProfileUpdateFailed;
+    state is AuthProfileUpdateFailed ||
+    state is AuthDeletingAccount ||
+    state is AuthDeleteAccountFailed;

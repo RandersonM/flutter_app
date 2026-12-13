@@ -356,11 +356,19 @@ class AuthService implements IAuthService {
       await _storage.deleteUserData(uid);
       await _googleSignIn.signOut();
       await _clearUser();
+    } on FirebaseAuthException catch (e) {
+      debugPrint('AuthService: Error deleting account - ${e.code}');
+      if (_recentSignInCodes.contains(e.code)) {
+        throw const RecentSignInRequiredException();
+      }
+      rethrow;
     } catch (e) {
       debugPrint('AuthService: Error deleting account - $e');
       rethrow;
     }
   }
+
+  static const _recentSignInCodes = {'requires-recent-login', 'user-mismatch'};
 
   Future<void> _reauthenticateWithGoogle(User user) async {
     final googleUser = await _googleSignIn.signIn();

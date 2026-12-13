@@ -62,5 +62,29 @@ void main() {
       expect(find.byType(OnboardingScreen), findsOneWidget);
       expect(find.byType(SplashScreen), findsNothing);
     });
+
+    testWidgets('keeps the current screen while the account is deleted', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        getTestableWidget(
+          BlocProvider<AuthBloc>.value(
+            value: authBloc,
+            child: const AppWrapper(),
+          ),
+        ),
+      );
+
+      states.add(const AuthDeletingAccount());
+      await tester.pump();
+      expect(find.byType(OnboardingScreen), findsOneWidget);
+
+      states.add(
+        const AuthDeleteAccountFailed(AuthDeleteAccountFailure.unknown),
+      );
+      await tester.pump();
+      expect(find.byType(OnboardingScreen), findsOneWidget);
+      expect(find.byType(SplashScreen), findsNothing);
+    });
   });
 }

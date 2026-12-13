@@ -115,6 +115,39 @@ void main() {
       verifyNever(() => user.delete());
     });
 
+    test(
+      'reports that a fresh sign-in is needed when Firebase refuses the delete',
+      () async {
+        googleAccountChosen();
+        when(
+          () => user.delete(),
+        ).thenThrow(FirebaseAuthException(code: 'requires-recent-login'));
+
+        await expectLater(
+          service.deleteAccount(),
+          throwsA(isA<RecentSignInRequiredException>()),
+        );
+        verifyNever(() => storage.deleteUserData(any()));
+      },
+    );
+
+    test(
+      'reports that a fresh sign-in is needed when another Google account was picked',
+      () async {
+        googleAccountChosen();
+        when(
+          () => user.reauthenticateWithCredential(any()),
+        ).thenThrow(FirebaseAuthException(code: 'user-mismatch'));
+
+        await expectLater(
+          service.deleteAccount(),
+          throwsA(isA<RecentSignInRequiredException>()),
+        );
+        verifyNever(() => eraser.eraseRemoteData(any()));
+        verifyNever(() => user.delete());
+      },
+    );
+
     test('keeps the auth user when erasing remote data fails', () async {
       googleAccountChosen();
       when(
