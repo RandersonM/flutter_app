@@ -110,11 +110,7 @@ class _CrewCardState extends State<CrewCard> {
                     _buildInfoRow(
                       context,
                       PhosphorIconsRegular.coin,
-                      '${_formatBounty(widget.crew.members.fold<int>(0, (sum, member) {
-                        final bountyString = member.bounty.replaceAll(RegExp(r'[^\d]'), '');
-                        final bounty = int.tryParse(bountyString) ?? 0;
-                        return sum + bounty;
-                      }).toInt())} ${l10n.berriesTotal}',
+                      '${_formatBounty(widget.crew.totalBounty)} ${l10n.berriesTotal}',
                     ),
                     _buildInfoRow(
                       context,

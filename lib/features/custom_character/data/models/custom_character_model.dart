@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:opfan/features/duels/data/models/fighting_style_model.dart';
+import 'package:opfan/shared/utils/constants.dart';
 
 class CustomCharacterModel {
   final String? id;
@@ -248,8 +249,7 @@ class CustomCharacterModel {
 
   /// Bounties are stored as display strings (`'3,000,000,000'`), so they must
   /// be compared as numbers, never as text.
-  static int parseBounty(String raw) =>
-      int.tryParse(raw.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+  static int parseBounty(String raw) => Constants.parseBounty(raw);
 
   int? get calculatedAge => age;
 }
