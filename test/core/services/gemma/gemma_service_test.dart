@@ -29,6 +29,10 @@ class _FakeLocaleService implements ILocaleService {
 /// A chat whose answer, stop and close the test drives.
 class _FakeChat implements InferenceChat {
   final queries = <Message>[];
+
+  /// Closed by each test: an answer still open after [close] is what some
+  /// of them assert on.
+  // ignore: close_sinks
   final answer = StreamController<ModelResponse>();
   int stopCalls = 0;
   bool closed = false;
@@ -157,6 +161,8 @@ class _Answer {
   late final StreamSubscription<ModelResponse> subscription;
   Object? error;
   bool done = false;
+
+  Future<void> cancel() => subscription.cancel();
 }
 
 Future<void> _settle() => Future<void>.delayed(Duration.zero);
@@ -262,7 +268,7 @@ void main() {
         final model = plugin.models.single..holdOpens = true;
         final timedOut = send('first');
         await _settle();
-        await timedOut.subscription.cancel();
+        await timedOut.cancel();
 
         final retry = send('second');
         await _settle();
@@ -291,7 +297,7 @@ void main() {
       send('second');
       await _settle();
       final newChat = model.openedChats.last;
-      unawaited(oldAnswer.subscription.cancel());
+      unawaited(oldAnswer.cancel());
       await _settle();
       oldChat.stopGate!.complete();
       await closing;

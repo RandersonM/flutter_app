@@ -618,6 +618,7 @@ void main() {
       stopped.complete();
       await closing;
       await expectLater(sending, completes);
+      await answer.close();
     });
 
     test('does not open the nami session when closed while the tool '
@@ -666,6 +667,7 @@ void main() {
         ]);
         expect(answer.hasListener, isFalse);
         bloc.close();
+        answer.close();
         async.flushMicrotasks();
       });
     });
@@ -707,6 +709,7 @@ void main() {
         expect(state.failure, NamiChatFailure.generationTimedOut);
         expect(state.messages.single.role, MessageRole.user);
         bloc.close();
+        answer.close();
         async.flushMicrotasks();
       });
     });

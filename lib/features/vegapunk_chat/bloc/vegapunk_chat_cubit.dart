@@ -278,7 +278,7 @@ class VegapunkChatCubit extends Cubit<VegapunkChatState> {
         'VegapunkChatCubit: generation watchdog fired — '
         'no token for ${_generationTimeout.inSeconds}s, cancelling',
       );
-      stopGeneration();
+      unawaited(stopGeneration());
     });
   }
 

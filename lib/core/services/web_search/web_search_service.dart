@@ -55,9 +55,9 @@ class WebSearchService implements IWebSearchService {
   /// Tavily returns one top-level answer; it rides on the first result.
   @visibleForTesting
   static List<WebSearchResult> resultsFromResponse(Map<String, dynamic> data) {
-    final raw = data['results'] as List? ?? const [];
+    final raw = data['results'] as List<dynamic>? ?? const <dynamic>[];
     final results = raw
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .map(
           (r) => WebSearchResult(
             title: r['title'] as String? ?? '',

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
@@ -71,9 +73,12 @@ void main() async {
       debugPrint('MAIN: user storage initialization failed: $e');
     });
 
-    getIt<INotificationService>().initialize().catchError((e) {
-      debugPrint('MAIN: Erro ao inicializar NotificationService: $e');
-    });
+    // Permissions and the FCM token can take seconds; the app does not wait.
+    unawaited(
+      getIt<INotificationService>().initialize().catchError((Object e) {
+        debugPrint('MAIN: Erro ao inicializar NotificationService: $e');
+      }),
+    );
   } catch (e, stackTrace) {
     debugPrint('MAIN: Initialization error: $e');
     debugPrint('MAIN: Stack trace: $stackTrace');

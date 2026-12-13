@@ -524,7 +524,9 @@ class GemmaService implements IGemmaService {
   @override
   Future<void> closeSession(String sessionId) async {
     _sessionEpochs.update(sessionId, (epoch) => epoch + 1, ifAbsent: () => 1);
-    _openingSessions.remove(sessionId);
+    // An open still in flight is abandoned; the bumped epoch makes it discard
+    // the chat it produces.
+    unawaited(_openingSessions.remove(sessionId));
     final session = _sessions.remove(sessionId);
     if (session == null) return;
     try {
