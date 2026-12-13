@@ -339,8 +339,10 @@ Logic for Sanji and images, and `YOUTUBE_API_KEY` for real AMVs.
 | iOS build check | `fvm flutter build ios --debug --no-codesign` |
 | Deploy Cloud Functions | `cd functions && npm run deploy` |
 
-CI (`.github/workflows/code_quality.yml`) runs gen-l10n → build_runner →
-`dart format --set-exit-if-changed` → analyze → test on every pull request.
+CI (`.github/workflows/code_quality.yml`) runs `pub get --enforce-lockfile` →
+gen-l10n → build_runner → `dart format lib test` → `analyze --no-fatal-infos` →
+`test --coverage` on every pull request and on pushes to `develop`/`master`,
+plus the Firestore rules tests on the emulator.
 
 For VS Code, point the SDK at FVM in `.vscode/settings.json`:
 
