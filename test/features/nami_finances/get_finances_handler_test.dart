@@ -215,6 +215,9 @@ void main() {
           result.content.indexOf('"accumulatedReserves"'),
           lessThan(result.content.indexOf('"months"')),
         );
+        final json = jsonDecode(result.content) as Map<String, dynamic>;
+        expect(json['summary']['monthsCovered'], 5);
+        expect(json['summary'].keys, isNot(contains('monthsRequested')));
       },
     );
 
@@ -244,6 +247,7 @@ void main() {
         json['summary']['monthsCovered'],
         GetFinancesHandler.maxMonthsInPayload,
       );
+      expect(json['summary']['monthsRequested'], 12);
     });
   });
 

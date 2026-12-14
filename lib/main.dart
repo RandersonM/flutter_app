@@ -96,8 +96,9 @@ void main() async {
 
 /// On-device AI is optional: when the plugin fails to start, the app still
 /// runs and the AI screens report the failure through `GemmaServiceStatus`
-/// (`GemmaService.initialize` and `RagStoreCoordinator` catch the plugin's
-/// "not initialized" errors) instead of the whole app never reaching `runApp`.
+/// (`GemmaService.initialize` turns the plugin's "not initialized" error into
+/// a `GemmaError`; `RagService` and `NamiRagService` swallow it and stay
+/// uninitialized) instead of the whole app never reaching `runApp`.
 Future<void> _initializeOnDeviceAi() async {
   try {
     debugPrint('MAIN: Initializing FlutterGemma...');

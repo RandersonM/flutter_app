@@ -129,6 +129,8 @@ class GetFinancesHandler extends ToolHandler {
             'any numbers.',
         'summary': {
           'monthsCovered': agg.monthsCount,
+          if (monthsBack != null && monthsBack > maxMonthsInPayload)
+            'monthsRequested': monthsBack,
           'totalIncome_formatted': FinanceMath.formatBrl(agg.totalIncome),
           'totalExpenses_formatted': FinanceMath.formatBrl(agg.totalExpenses),
           'totalReserves_formatted': FinanceMath.formatBrl(agg.totalReserves),
