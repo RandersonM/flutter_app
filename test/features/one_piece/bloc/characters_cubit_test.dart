@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:opfan/features/custom_character/data/models/custom_character_model.dart';
 import 'package:opfan/features/home/data/repository/i_featured_character_repository.dart';
 import 'package:opfan/features/one_piece/bloc/characters_cubit.dart';
 
@@ -28,5 +31,20 @@ void main() {
         ),
       ],
     );
+
+    test('drops a catalog that arrives after close', () async {
+      final catalog = Completer<List<CustomCharacterModel>>();
+      when(
+        () => repository.getAllOnePieceCharacters(),
+      ).thenAnswer((_) => catalog.future);
+      final cubit = CharactersCubit(repository);
+
+      final fetching = cubit.fetchData();
+      await cubit.close();
+      catalog.complete(const []);
+      await fetching;
+
+      expect(cubit.state, isA<CharactersLoading>());
+    });
   });
 }

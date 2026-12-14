@@ -1,6 +1,8 @@
 // Developed by Randerson Mayllon
 // Copyright © 2022.
 
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:opfan/features/custom_character/data/models/custom_character_model.dart';
@@ -68,7 +70,7 @@ class SearchCubit extends Cubit<SearchState> {
     : super(SearchInitial(query: initialQuery)) {
     _query = initialQuery;
     if (initialQuery.isNotEmpty) {
-      filter();
+      unawaited(filter());
     }
   }
 
@@ -93,6 +95,7 @@ class SearchCubit extends Cubit<SearchState> {
     try {
       List<CustomCharacterModel> partialResults = await backend
           .getAllOnePieceCharacters();
+      if (isClosed) return;
 
       if (_query.isNotEmpty) {
         partialResults = _applySearch(partialResults);
@@ -109,6 +112,7 @@ class SearchCubit extends Cubit<SearchState> {
         ),
       );
     } catch (e) {
+      if (isClosed) return;
       emit(
         SearchError(
           message: e.toString(),
@@ -225,7 +229,7 @@ class SearchCubit extends Cubit<SearchState> {
 
   void clearQuery() {
     _query = '';
-    filter();
+    unawaited(filter());
   }
 
   void reset() {

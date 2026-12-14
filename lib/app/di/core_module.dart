@@ -71,6 +71,7 @@ void registerCoreModule(GetIt getIt) {
       keyStore: getIt<IEncryptionKeyStore>(),
       documentsDirectory: getApplicationDocumentsDirectory,
     ),
+    dispose: (service) => service.dispose(),
   );
 
   // ── Connectivity (must be first — other services may depend on it) ──────────
@@ -95,6 +96,7 @@ void registerCoreModule(GetIt getIt) {
       firebaseMessaging: getIt<FirebaseMessaging>(),
       firebaseAuth: getIt<FirebaseAuth>(),
     ),
+    dispose: (service) => service.dispose(),
   );
   getIt.registerLazySingleton<IDevilFruitService>(
     () => DevilFruitService(env: getIt<IEnvironmentService>()),
@@ -149,6 +151,7 @@ void registerCoreModule(GetIt getIt) {
       storage: getIt<IUserStorageService>(),
       userDataEraser: getIt<IUserDataEraser>(),
     ),
+    dispose: (service) => service.dispose(),
   );
   getIt.registerLazySingleton<IUserDataEraser>(
     () => UserDataEraser(firestore: getIt<IFirestoreService>()),
@@ -247,7 +250,7 @@ void registerCoreModule(GetIt getIt) {
     final registry = getIt<FunctionRegistry>();
     gemma.setTools(registry.getTools());
     return gemma;
-  });
+  }, dispose: (service) => service.dispose());
 
   // Registered after IGemmaService — the repository takes it as a constructor
   // dependency, so the closure must be able to resolve it when first read.

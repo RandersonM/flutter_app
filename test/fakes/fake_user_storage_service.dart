@@ -26,4 +26,7 @@ class FakeUserStorageService implements IUserStorageService {
 
   @override
   Future<void> deleteUserData(String uid) async => deletedUids.add(uid);
+
+  @override
+  Future<void> dispose() async {}
 }

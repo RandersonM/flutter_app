@@ -79,7 +79,7 @@ class NamiChatBloc extends Cubit<NamiChatState> {
     this._registry, {
     required this._localeService,
   }) : super(NamiChatInitial()) {
-    _init();
+    unawaited(_init());
   }
 
   Future<void> _init() async {
@@ -366,9 +366,9 @@ class NamiChatBloc extends Cubit<NamiChatState> {
 
   /// Cancelling the subscription is what stops the session's generation.
   Future<void> _cancelAnswer([Object? reason]) async {
-    final sub = _answerSub;
+    final cancelling = _answerSub?.cancel();
     _settleAnswer(reason);
-    await sub?.cancel();
+    await cancelling;
   }
 
   void _settleAnswer([Object? error]) {

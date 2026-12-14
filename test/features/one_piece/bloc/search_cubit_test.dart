@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -188,6 +190,23 @@ void main() {
         luffy,
         zoro,
       ]);
+    });
+  });
+
+  group('SearchCubit lifecycle behaviour', () {
+    test('drops a catalog that arrives after close', () async {
+      final catalog = Completer<List<CustomCharacterModel>>();
+      when(
+        () => repository.getAllOnePieceCharacters(),
+      ).thenAnswer((_) => catalog.future);
+      final cubit = SearchCubit(repository);
+
+      final filtering = cubit.setQuery('garp');
+      await cubit.close();
+      catalog.complete(all);
+      await filtering;
+
+      expect(cubit.state, isA<SearchLoading>());
     });
   });
 

@@ -96,6 +96,18 @@ void main() {
       expect(boxAAgain.get('2026-10'), 'A spent 100');
     });
 
+    test('stops following sign-ins once disposed', () async {
+      startSignedIn('UserA');
+      final storage = build();
+      final boxA = await storage.openUserBox<String>('nami_finances');
+
+      await storage.dispose();
+      await signIn('UserB');
+
+      expect(authChanges.hasListener, isFalse);
+      expect(boxA.isOpen, isTrue);
+    });
+
     test('uses the guest scope when nobody is signed in', () async {
       final storage = build();
 

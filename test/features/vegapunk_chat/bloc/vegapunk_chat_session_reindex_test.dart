@@ -32,7 +32,7 @@ class _FakeVegapunkChatRepository implements IVegapunkChatRepository {
   @override
   Future<void> resetChat({bool isThinkingMode = false}) async {}
   @override
-  void dispose() {}
+  void dispose() => unawaited(_statusController.close());
 }
 
 class _FakeRagService implements IRAGService {

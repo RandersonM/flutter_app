@@ -89,7 +89,8 @@ class CharactersCubit extends Cubit<CharactersState> {
       // Get all One Piece characters from global collection
       _characters = await backend.getAllOnePieceCharacters();
 
-      await Future.delayed(const Duration(seconds: 1));
+      await Future<void>.delayed(const Duration(seconds: 1));
+      if (isClosed) return;
 
       final newHasMoreData = hasMoreData;
 
@@ -98,6 +99,7 @@ class CharactersCubit extends Cubit<CharactersState> {
       );
     } catch (e) {
       debugPrint('CharactersCubit: loading characters failed: $e');
+      if (isClosed) return;
       emit(
         CharactersError(
           failure: CharactersFailure.loadFailed,

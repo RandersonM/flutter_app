@@ -55,6 +55,9 @@ class _SwitchableUserStorage implements IUserStorageService {
 
   @override
   Future<void> deleteUserData(String uid) async {}
+
+  @override
+  Future<void> dispose() async {}
 }
 
 /// Records every write with the database the shared store pointed at.

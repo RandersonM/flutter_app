@@ -77,7 +77,7 @@ class _VideoBannerState extends State<VideoBanner> {
           if (widget.autoPlay) {
             await _videoController!.play();
           }
-          _videoController!.setLooping(true);
+          await _videoController!.setLooping(true);
           break;
         case BannerType.gif:
           //TODO: GIFs são tratados como imagens animadas
