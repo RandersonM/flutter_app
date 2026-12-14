@@ -36,9 +36,13 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
-    # The Flutter pod declares iOS 13.0, below Xcode 27's 15.0 minimum; match the app's target.
+    # The Flutter pod declares iOS 13.0, below Xcode 27's 15.0 minimum; raise
+    # anything lower to the app's target without lowering a pod that needs more.
     target.build_configurations.each do |config|
-      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+      current = Gem::Version.new(config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] || '0')
+      if current < Gem::Version.new('16.0')
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+      end
     end
   end
 end
