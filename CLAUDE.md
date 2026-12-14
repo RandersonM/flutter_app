@@ -31,8 +31,10 @@ by lowering the constraint.
 | Build check | `fvm flutter build apk --debug --dart-define-from-file=.env` · `fvm flutter build ios --debug --no-codesign --dart-define-from-file=.env` |
 | Functions | `cd functions && npm run deploy` |
 
-CI (`.github/workflows/code_quality.yml`) runs: gen-l10n → build_runner →
-`dart format --set-exit-if-changed` → analyze → test.
+CI (`.github/workflows/code_quality.yml`) runs on pushes to `develop`/`master` and
+on every PR: `pub get --enforce-lockfile` → gen-l10n → build_runner → the same
+format/analyze/test gates as the hooks (`dart format lib test`,
+`analyze --no-fatal-infos`, `test --coverage`) plus the Firestore rules job.
 
 ## Definition of done
 
