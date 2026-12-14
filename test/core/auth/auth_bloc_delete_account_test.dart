@@ -42,6 +42,7 @@ void main() {
       () => auth.authStatusStream,
     ).thenAnswer((_) => const Stream<AuthStatus>.empty());
     when(() => auth.currentUser).thenReturn(_alice);
+    when(() => auth.isAuthenticated).thenReturn(true);
   });
 
   AuthBloc buildBloc() => AuthBloc(
@@ -104,6 +105,22 @@ void main() {
         const AuthDeletingAccount(),
         const AuthDeleteAccountFailed(AuthDeleteAccountFailure.unknown),
         AuthAuthenticated(user: _alice),
+      ],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'signs the user out when the failure left no Firebase user behind',
+      setUp: () {
+        when(() => auth.isAuthenticated).thenReturn(false);
+        when(() => auth.deleteAccount()).thenThrow(Exception('hive locked'));
+      },
+      build: buildBloc,
+      seed: () => AuthAuthenticated(user: _alice),
+      act: (bloc) => bloc.add(const AuthDeleteAccount()),
+      expect: () => const [
+        AuthDeletingAccount(),
+        AuthDeleteAccountFailed(AuthDeleteAccountFailure.unknown),
+        AuthUnauthenticated(),
       ],
     );
 

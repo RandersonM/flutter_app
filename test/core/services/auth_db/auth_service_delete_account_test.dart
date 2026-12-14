@@ -148,6 +148,55 @@ void main() {
       },
     );
 
+    test(
+      'finishes the clean-up and reports success when the local wipe fails after the auth user is gone',
+      () async {
+        googleAccountChosen();
+        when(
+          () => storage.deleteUserData('u1'),
+        ).thenThrow(Exception('hive locked'));
+
+        await service.deleteAccount();
+
+        verify(() => user.delete()).called(1);
+        verify(() => googleSignIn.signOut()).called(1);
+        verify(() => box.delete(any())).called(1);
+      },
+    );
+
+    test('rethrows other Firebase errors unchanged', () async {
+      googleAccountChosen();
+      when(
+        () => user.delete(),
+      ).thenThrow(FirebaseAuthException(code: 'network-request-failed'));
+
+      await expectLater(
+        service.deleteAccount(),
+        throwsA(
+          isA<FirebaseAuthException>().having(
+            (e) => e.code,
+            'code',
+            'network-request-failed',
+          ),
+        ),
+      );
+      verifyNever(() => storage.deleteUserData(any()));
+    });
+
+    test(
+      'clears the cached user and refuses when nobody is signed in',
+      () async {
+        when(() => firebaseAuth.currentUser).thenReturn(null);
+
+        await expectLater(
+          service.deleteAccount(),
+          throwsA(isA<NotSignedInException>()),
+        );
+        verify(() => box.delete(any())).called(1);
+        verifyNever(() => googleSignIn.signIn());
+      },
+    );
+
     test('keeps the auth user when erasing remote data fails', () async {
       googleAccountChosen();
       when(

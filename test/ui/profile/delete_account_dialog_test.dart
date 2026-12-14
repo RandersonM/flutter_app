@@ -44,7 +44,10 @@ void main() {
   tearDown(() => states.close());
 
   // AuthBloc sits above MaterialApp in the app, so a dialog route finds it.
-  Future<void> openDialog(WidgetTester tester) async {
+  Future<void> openDialog(
+    WidgetTester tester, {
+    Locale locale = const Locale('en', 'US'),
+  }) async {
     await tester.pumpWidget(
       BlocProvider<AuthBloc>.value(
         value: authBloc,
@@ -55,6 +58,7 @@ void main() {
               child: const Text(_openDialog),
             ),
           ),
+          locale: locale,
         ),
       ),
     );
@@ -91,6 +95,43 @@ void main() {
       await tester.pump();
 
       verify(() => authBloc.add(const AuthDeleteAccount())).called(1);
+    });
+
+    testWidgets('cannot be popped while the account is being deleted', (
+      tester,
+    ) async {
+      await openDialog(tester);
+
+      states.add(const AuthDeletingAccount());
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(DeleteAccountDialog), findsOneWidget);
+
+      states.add(AuthAuthenticated(user: _alice));
+      await tester.pump();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(DeleteAccountDialog), findsNothing);
+    });
+
+    testWidgets('accepts the Portuguese confirmation word in pt', (
+      tester,
+    ) async {
+      await openDialog(tester, locale: const Locale('pt'));
+
+      await tester.enterText(find.byType(TextField), 'DELETE');
+      await tester.pump();
+      expect(confirmButton(tester).onPressed, isNull);
+
+      await tester.enterText(find.byType(TextField), 'excluir');
+      await tester.pump();
+      expect(confirmButton(tester).onPressed, isNotNull);
     });
 
     testWidgets('closes with the failure when the deletion is refused', (

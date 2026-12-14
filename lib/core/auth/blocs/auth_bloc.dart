@@ -224,7 +224,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       debugPrint('AuthBloc: Error deleting account - $e');
       emit(AuthDeleteAccountFailed(_deleteAccountFailure(e)));
       final storedUser = _authService.currentUser;
-      emit(storedUser != null ? _signedInState(storedUser) : previous);
+      if (!_authService.isAuthenticated) {
+        emit(const AuthUnauthenticated());
+      } else {
+        emit(storedUser != null ? _signedInState(storedUser) : previous);
+      }
     }
   }
 

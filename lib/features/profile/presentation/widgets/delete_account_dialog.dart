@@ -63,51 +63,55 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
       listenWhen: (_, state) =>
           state is AuthDeleteAccountFailed || state is AuthAccountDeleted,
       listener: _onAuthState,
-      child: AlertDialog(
-        title: Text(l10n.deleteAccountDialogTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: Constants.size16,
-          children: [
-            Text(l10n.deleteAccountDialogBody),
-            Text(
-              l10n.deleteAccountReauthNote,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            TextField(
-              controller: _controller,
-              enabled: !isDeleting,
-              autocorrect: false,
-              textCapitalization: TextCapitalization.characters,
-              decoration: InputDecoration(
-                labelText: l10n.deleteAccountTypeToConfirm(
-                  l10n.deleteAccountConfirmationWord,
+      child: PopScope(
+        canPop: !isDeleting,
+        child: AlertDialog(
+          title: Text(l10n.deleteAccountDialogTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Constants.size16,
+            children: [
+              Text(l10n.deleteAccountDialogBody),
+              Text(
+                l10n.deleteAccountReauthNote,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
+              TextField(
+                controller: _controller,
+                enabled: !isDeleting,
+                autocorrect: false,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  labelText: l10n.deleteAccountTypeToConfirm(
+                    l10n.deleteAccountConfirmationWord,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: isDeleting ? null : () => Navigator.of(context).pop(),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: colorScheme.error,
+                foregroundColor: colorScheme.onError,
+              ),
+              onPressed: _wordMatches && !isDeleting
+                  ? () =>
+                        context.read<AuthBloc>().add(const AuthDeleteAccount())
+                  : null,
+              child: isDeleting
+                  ? const _ButtonSpinner()
+                  : Text(l10n.deleteAccountConfirmButton),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: isDeleting ? null : () => Navigator.of(context).pop(),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: colorScheme.error,
-              foregroundColor: colorScheme.onError,
-            ),
-            onPressed: _wordMatches && !isDeleting
-                ? () => context.read<AuthBloc>().add(const AuthDeleteAccount())
-                : null,
-            child: isDeleting
-                ? const _ButtonSpinner()
-                : Text(l10n.deleteAccountConfirmButton),
-          ),
-        ],
       ),
     );
   }
