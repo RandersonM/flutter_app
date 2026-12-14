@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:opfan/core/ai/prompts/prompt_locale.dart';
 import 'package:opfan/core/services/index.dart';
+import 'package:opfan/features/zoro_workout/data/models/workout_assessment_model.dart';
 
 import '../models/tool_call.dart';
 import '../models/tool_result.dart';
@@ -21,6 +22,12 @@ class GetWorkoutHistoryHandler extends ToolHandler {
 
   final IWorkoutAssessmentService _workoutService;
   final ILocaleService _localeService;
+
+  /// Newest months carried in one payload. Each month appears in the
+  /// `months` list and again as a table row (~420 chars per month), and the
+  /// chat truncates tool JSON at 1500 chars (`VegapunkChatRepository`), so
+  /// three months is the most that keeps the table intact.
+  static const int maxMonthsInPayload = 3;
 
   @override
   String get name => 'getWorkoutHistory';
@@ -59,7 +66,7 @@ class GetWorkoutHistoryHandler extends ToolHandler {
       // fixed context budget while formatting a reply, which is what caused
       // it to garble simple fields (a month split across two broken rows,
       // a weight value truncated mid-digit).
-      final months = history.map((assessment) {
+      final months = _newestDistinctMonths(history).map((assessment) {
         return {
           'monthYear': assessment.monthYear,
           'weight_formatted': '${assessment.weight.toStringAsFixed(1)} kg',
@@ -92,7 +99,24 @@ class GetWorkoutHistoryHandler extends ToolHandler {
     }
   }
 
-  /// Renders the full history as a Markdown table in Dart — not by the
+  /// One record per month, newest first, keeping the most recently updated
+  /// record when the same month was saved more than once.
+  List<WorkoutAssessmentModel> _newestDistinctMonths(
+    List<WorkoutAssessmentModel> history,
+  ) {
+    final byMonth = <String, WorkoutAssessmentModel>{};
+    for (final assessment in history) {
+      final current = byMonth[assessment.monthYear];
+      if (current == null || assessment.updatedAt.isAfter(current.updatedAt)) {
+        byMonth[assessment.monthYear] = assessment;
+      }
+    }
+    final months = byMonth.values.toList()
+      ..sort((a, b) => b.monthYear.compareTo(a.monthYear));
+    return months.take(maxMonthsInPayload).toList();
+  }
+
+  /// Renders the history as a Markdown table in Dart — not by the
   /// model — so numbers and month labels can never be mistyped when a
   /// multi-row table is actually warranted.
   String _buildMarkdownTable(List<Map<String, dynamic>> months) {

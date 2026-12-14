@@ -74,20 +74,13 @@ void main() async {
     getIt<INotificationService>().initialize().catchError((e) {
       debugPrint('MAIN: Erro ao inicializar NotificationService: $e');
     });
-
-    debugPrint('MAIN: Initializing FlutterGemma...');
-    await FlutterGemma.initialize(
-      huggingFaceToken: getIt<IEnvironmentService>().huggingFaceApiKey,
-      inferenceEngines: [LiteRtLmEngine()],
-      embeddingBackends: [LiteRtEmbeddingBackend()],
-      vectorStore: SqliteVectorStore(),
-    );
-    debugPrint('MAIN: FlutterGemma initialized.');
   } catch (e, stackTrace) {
     debugPrint('MAIN: Initialization error: $e');
     debugPrint('MAIN: Stack trace: $stackTrace');
     rethrow;
   }
+
+  await _initializeOnDeviceAi();
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
@@ -99,6 +92,27 @@ void main() async {
       child: const MyApp(),
     ),
   );
+}
+
+/// On-device AI is optional: when the plugin fails to start, the app still
+/// runs and the AI screens report the failure through `GemmaServiceStatus`
+/// (`GemmaService.initialize` turns the plugin's "not initialized" error into
+/// a `GemmaError`; `RagService` and `NamiRagService` swallow it and stay
+/// uninitialized) instead of the whole app never reaching `runApp`.
+Future<void> _initializeOnDeviceAi() async {
+  try {
+    debugPrint('MAIN: Initializing FlutterGemma...');
+    await FlutterGemma.initialize(
+      huggingFaceToken: getIt<IEnvironmentService>().huggingFaceApiKey,
+      inferenceEngines: [LiteRtLmEngine()],
+      embeddingBackends: [LiteRtEmbeddingBackend()],
+      vectorStore: SqliteVectorStore(),
+    );
+    debugPrint('MAIN: FlutterGemma initialized.');
+  } catch (e, stackTrace) {
+    debugPrint('MAIN: FlutterGemma initialization failed, AI unavailable: $e');
+    debugPrint('MAIN: Stack trace: $stackTrace');
+  }
 }
 
 class MyApp extends StatelessWidget {
