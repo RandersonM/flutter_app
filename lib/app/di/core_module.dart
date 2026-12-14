@@ -250,7 +250,7 @@ void registerCoreModule(GetIt getIt) {
     final registry = getIt<FunctionRegistry>();
     gemma.setTools(registry.getTools());
     return gemma;
-  });
+  }, dispose: (service) => service.dispose());
 
   // Registered after IGemmaService — the repository takes it as a constructor
   // dependency, so the closure must be able to resolve it when first read.

@@ -2,7 +2,7 @@ include: package:flutter_lints/flutter.yaml
 
 analyzer:
   language:
-    # strict-casts (82 hits) and strict-inference (81 hits) are left off until
+    # strict-casts (82 hits) and strict-inference (79 hits) are left off until
     # their implicit casts and untyped generics are paid down; enable one at a
     # time and fix what it reports.
     strict-raw-types: true

@@ -190,7 +190,11 @@ class NotificationService implements INotificationService {
       'NotificationService: foreground message, data keys ${message.data.keys}',
     );
 
-    _showLocalNotification(message);
+    unawaited(
+      _showLocalNotification(message).catchError((Object e) {
+        debugPrint('NotificationService: local notification failed: $e');
+      }),
+    );
   }
 
   void _handleMessageOpenedApp(RemoteMessage message) {

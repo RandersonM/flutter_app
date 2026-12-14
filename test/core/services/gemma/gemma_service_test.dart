@@ -30,8 +30,7 @@ class _FakeLocaleService implements ILocaleService {
 class _FakeChat implements InferenceChat {
   final queries = <Message>[];
 
-  /// Closed by each test: an answer still open after [close] is what some
-  /// of them assert on.
+  /// Left open on purpose: tests assert on an answer still open after [close].
   // ignore: close_sinks
   final answer = StreamController<ModelResponse>();
   int stopCalls = 0;

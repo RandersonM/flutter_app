@@ -27,6 +27,7 @@ abstract class IAuthService {
   Future<void> clearCache();
   Map<String, dynamic> getServiceStatus();
 
-  /// Ends [profileChanges] and [profileSyncFailures].
+  /// Ends [profileChanges] and [profileSyncFailures]; the instance is discarded
+  /// afterwards, since [initialize] is memoized and never re-subscribes.
   Future<void> dispose();
 }
