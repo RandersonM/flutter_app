@@ -114,8 +114,32 @@ void main() {
       final months = (payload['months'] as List).cast<Map<String, dynamic>>();
       expect(months.length, GetWorkoutHistoryHandler.maxMonthsInPayload);
       expect(months.first['monthYear'], '2026-12');
-      expect(months.last['monthYear'], '2026-07');
-      expect(payload['table'], isNot(contains('2026-06')));
+      expect(months.last['monthYear'], '2026-10');
+      expect(payload['table'], isNot(contains('2026-09')));
+    });
+
+    test('stays under the chat tool budget with full months', () async {
+      final payload = await payloadFor([
+        for (var m = 1; m <= GetWorkoutHistoryHandler.maxMonthsInPayload; m++)
+          WorkoutAssessmentModel(
+            userId: 'alice',
+            monthYear: '2026-${m.toString().padLeft(2, '0')}',
+            gender: 'female',
+            age: 30,
+            height: 165,
+            weight: 61.5,
+            waist: 70,
+            bodyFatPercentage: 24.5,
+            workoutDays: List.generate(20, (d) => d + 1),
+            workoutDaysGoal: 20,
+            activityLevel: 'moderately active',
+            goal: 'lose weight and gain muscle',
+            createdAt: DateTime(2026, m),
+            updatedAt: DateTime(2026, m),
+          ),
+      ]);
+
+      expect(jsonEncode(payload).length, lessThan(1500));
     });
   });
 }

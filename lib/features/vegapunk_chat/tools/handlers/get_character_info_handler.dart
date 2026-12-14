@@ -23,9 +23,11 @@ class GetCharacterInfoHandler extends ToolHandler {
   final IFeaturedCharacterRepository _featuredCharacterRepository;
   final ICustomCharacterRepository _customCharacterRepository;
 
-  /// A name search can match several characters; the chat keeps ~1800 chars of
-  /// tool JSON, which fits about three of these records with a description.
-  static const int maxCharactersInPayload = 3;
+  /// A name search can match several characters, but the chat truncates tool
+  /// JSON at 1500 chars (`VegapunkChatRepository`) and one record with a
+  /// description is ~900 of them, so only the first match is sent in full;
+  /// the others go as names the model can ask about.
+  static const int maxOtherMatches = 5;
 
   /// Lore descriptions run to several paragraphs; the model only needs the
   /// opening to answer, and the rest would push the other fields out.
@@ -85,14 +87,23 @@ class GetCharacterInfoHandler extends ToolHandler {
         );
       }
 
-      final characters = [
-        ...featuredCharacters.map((c) => _serialize(c, source: 'featured')),
-        ...customCharacters.map((c) => _serialize(c, source: 'custom')),
-      ].take(maxCharactersInPayload).toList();
+      final matches = [
+        for (final c in featuredCharacters) (character: c, source: 'featured'),
+        for (final c in customCharacters) (character: c, source: 'custom'),
+      ];
+      final first = matches.first;
+      final others = matches
+          .skip(1)
+          .take(maxOtherMatches)
+          .map((m) => m.character.name)
+          .toList();
 
       return ToolResult.success(
         toolName: name,
-        content: jsonEncode({'characters': characters}),
+        content: jsonEncode({
+          'character': _serialize(first.character, source: first.source),
+          if (others.isNotEmpty) 'otherMatches': others,
+        }),
       );
     } catch (e) {
       debugPrint('GetCharacterInfoHandler: error — $e');

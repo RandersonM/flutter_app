@@ -24,9 +24,10 @@ class GetWorkoutHistoryHandler extends ToolHandler {
   final ILocaleService _localeService;
 
   /// Newest months carried in one payload. Each month appears in the
-  /// `months` list and again as a table row, so six months is already most
-  /// of the ~1800 chars of tool JSON the chat keeps for the model.
-  static const int maxMonthsInPayload = 6;
+  /// `months` list and again as a table row (~420 chars per month), and the
+  /// chat truncates tool JSON at 1500 chars (`VegapunkChatRepository`), so
+  /// three months is the most that keeps the table intact.
+  static const int maxMonthsInPayload = 3;
 
   @override
   String get name => 'getWorkoutHistory';

@@ -82,7 +82,7 @@ void main() {
       ).thenAnswer((_) async => [_character()]);
 
       final json = await payload();
-      final character = (json['characters'] as List).single as Map;
+      final character = json['character'] as Map;
 
       expect(character['name'], 'Luffy');
       expect(character['source'], 'featured');
@@ -95,6 +95,8 @@ void main() {
       expect(character.keys, isNot(contains('image')));
       expect(character.keys, isNot(contains('birthDate')));
       expect(character.keys, isNot(contains('signo')));
+      expect(character.keys, isNot(contains('id')));
+      expect(character.keys, isNot(contains('userId')));
       expect(jsonEncode(json), isNot(contains('base64')));
       expect(jsonEncode(json).length, lessThan(600));
     });
@@ -105,7 +107,7 @@ void main() {
       ).thenAnswer((_) async => [_character(description: 'lore ' * 500)]);
 
       final json = await payload();
-      final character = (json['characters'] as List).single as Map;
+      final character = json['character'] as Map;
 
       expect(character['source'], 'custom');
       expect(
@@ -115,21 +117,77 @@ void main() {
       expect(character['description'], endsWith('…'));
     });
 
-    test('keeps at most a few matches, featured first', () async {
+    test('stays under the chat tool budget with a full description', () async {
+      when(
+        () => featured.searchOnePieceCharacters(any()),
+      ).thenAnswer((_) async => [_character(description: 'lore ' * 500)]);
+      when(() => custom.searchCustomCharactersByName(any())).thenAnswer(
+        (_) async => [
+          for (var i = 0; i < GetCharacterInfoHandler.maxOtherMatches; i++)
+            _character(name: 'Luffy variant number $i'),
+        ],
+      );
+
+      final json = await payload();
+
+      expect(jsonEncode(json).length, lessThan(1500));
+    });
+
+    test('sends the first match in full and the others by name', () async {
       when(() => featured.searchOnePieceCharacters(any())).thenAnswer(
         (_) async => [_character(name: 'Luffy'), _character(name: 'Luffy Jr')],
       );
       when(() => custom.searchCustomCharactersByName(any())).thenAnswer(
-        (_) async => [_character(name: 'My Luffy'), _character(name: 'Other')],
+        (_) async => [
+          for (var i = 1; i <= GetCharacterInfoHandler.maxOtherMatches; i++)
+            _character(name: 'Custom $i'),
+        ],
       );
 
       final json = await payload();
-      final names = (json['characters'] as List)
-          .map((c) => (c as Map)['name'])
-          .toList();
 
-      expect(names.length, GetCharacterInfoHandler.maxCharactersInPayload);
-      expect(names, ['Luffy', 'Luffy Jr', 'My Luffy']);
+      expect((json['character'] as Map)['name'], 'Luffy');
+      expect(json['otherMatches'], [
+        'Luffy Jr',
+        'Custom 1',
+        'Custom 2',
+        'Custom 3',
+        'Custom 4',
+      ]);
+    });
+
+    test('omits otherMatches for a single match', () async {
+      when(
+        () => featured.searchOnePieceCharacters(any()),
+      ).thenAnswer((_) async => [_character()]);
+
+      final json = await payload();
+
+      expect(json.keys, isNot(contains('otherMatches')));
+    });
+
+    test('copes with no fighting style and no description', () async {
+      when(() => custom.searchCustomCharactersByName(any())).thenAnswer(
+        (_) async => [
+          CustomCharacterModel(
+            name: 'Blank',
+            affiliations: const [],
+            image: '',
+            occupation: const [],
+            bounty: '',
+            description: '',
+            createdAt: DateTime(2026, 1, 1),
+            updatedAt: DateTime(2026, 1, 1),
+          ),
+        ],
+      );
+
+      final json = await payload();
+      final character = json['character'] as Map;
+
+      expect(character['name'], 'Blank');
+      expect(character.keys, isNot(contains('fightingStyle')));
+      expect(character.keys, isNot(contains('description')));
     });
 
     test('reports a miss in plain text', () async {
