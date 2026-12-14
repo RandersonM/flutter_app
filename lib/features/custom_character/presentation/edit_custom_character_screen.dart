@@ -13,6 +13,7 @@ import 'package:opfan/shared/widgets/molecules/default_app_bar.dart';
 import 'package:opfan/shared/widgets/organisms/character_form.dart';
 import 'package:opfan/shared/widgets/organisms/form_actions.dart';
 import 'package:opfan/shared/utils/zodiac_icons.dart';
+import 'package:opfan/shared/widgets/atoms/universal_image.dart';
 import 'package:opfan/core/utils/character_localization_mapper.dart';
 
 import 'custom_character_failure_message.dart';
@@ -65,7 +66,9 @@ class _EditCustomCharacterScreenState extends State<EditCustomCharacterScreen> {
     _nameController.text = character.name;
     _nicknameController.text = character.nickname ?? '';
     _bountyController.text = character.bounty;
-    _imageUrlController.text = character.image;
+    _imageUrlController.text = isLoadableImageUrl(character.image)
+        ? character.image
+        : '';
     _descriptionController.text = character.description ?? '';
     _selectedStatus = character.status;
     _selectedRace = character.race ?? 'human';
