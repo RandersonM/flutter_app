@@ -1,6 +1,7 @@
 name: Code Quality
 
 on:
+  # A caller must pass `secrets: inherit`, or the stub firebase_options.dart is used.
   workflow_call:
   workflow_dispatch:
   push:
@@ -41,6 +42,7 @@ jobs:
         run: |
           if [ -n "$FIREBASE_OPTIONS_DART_B64" ]; then
             echo "$FIREBASE_OPTIONS_DART_B64" | base64 --decode > lib/firebase_options.dart
+            [ -s lib/firebase_options.dart ] || { echo "::error::FIREBASE_OPTIONS_DART_B64 decoded to an empty file"; exit 1; }
           else
             echo "::notice::FIREBASE_OPTIONS_DART_B64 is not available; using a stub firebase_options.dart"
             cat > lib/firebase_options.dart <<'DART'
@@ -81,7 +83,7 @@ jobs:
         run: flutter test --coverage
 
       - name: Upload coverage
-        if: always()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: coverage-lcov
