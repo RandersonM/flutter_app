@@ -51,7 +51,7 @@ class CustomCharacterCard extends StatelessWidget {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(Constants.margin * 2),
-                    child: character.image.isNotEmpty
+                    child: isLoadableImageUrl(character.image)
                         ? UniversalImage(
                             imageUrl: character.image,
                             fit: BoxFit.cover,

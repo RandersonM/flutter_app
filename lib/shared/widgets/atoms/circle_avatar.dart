@@ -3,6 +3,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 // Copyright © 2022.
 
 import 'package:flutter/material.dart';
+import 'package:opfan/shared/widgets/atoms/universal_image.dart';
 
 class CircleAvatarAtom extends StatelessWidget {
   final String? imageUrl;
@@ -22,13 +23,14 @@ class CircleAvatarAtom extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasImage = isLoadableImageUrl(imageUrl);
     return CircleAvatar(
       radius: radius,
       backgroundColor: backgroundColor ?? Theme.of(context).colorScheme.primary,
       foregroundColor:
           foregroundColor ?? Theme.of(context).colorScheme.onPrimary,
-      backgroundImage: imageUrl != null ? NetworkImage(imageUrl!) : null,
-      child: imageUrl == null ? Icon(fallbackIcon) : null,
+      backgroundImage: hasImage ? NetworkImage(imageUrl!.trim()) : null,
+      child: hasImage ? null : Icon(fallbackIcon),
     );
   }
 }

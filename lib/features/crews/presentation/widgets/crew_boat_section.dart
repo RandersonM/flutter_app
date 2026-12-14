@@ -5,6 +5,7 @@ import 'package:opfan/features/crews/data/models/crew_model.dart';
 import 'package:opfan/shared/utils/constants.dart';
 import 'package:opfan/l10n/app_localizations.dart';
 import 'package:opfan/shared/widgets/atoms/clickable_image.dart';
+import 'package:opfan/shared/widgets/atoms/universal_image.dart';
 
 class CrewBoatSection extends StatelessWidget {
   final CrewModel crew;
@@ -16,7 +17,7 @@ class CrewBoatSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
-    if (crew.boatImageUrl == null || crew.boatImageUrl!.isEmpty) {
+    if (!isLoadableImageUrl(crew.boatImageUrl)) {
       return const SizedBox.shrink();
     }
 

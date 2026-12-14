@@ -7,6 +7,7 @@ import 'package:opfan/features/crews/data/models/crew_model.dart';
 import 'package:opfan/shared/utils/constants.dart';
 import 'package:opfan/l10n/app_localizations.dart';
 import 'package:opfan/shared/widgets/atoms/clickable_image.dart';
+import 'package:opfan/shared/widgets/atoms/universal_image.dart';
 
 class CrewHeader extends StatelessWidget {
   final CrewModel crew;
@@ -23,7 +24,7 @@ class CrewHeader extends StatelessWidget {
     return Column(
       spacing: Constants.margin,
       children: [
-        if (crew.jollyRogerUrl != null && crew.jollyRogerUrl!.isNotEmpty)
+        if (isLoadableImageUrl(crew.jollyRogerUrl))
           ClickableImage(
             imageUrl: crew.jollyRogerUrl!,
             width: double.infinity,
@@ -130,9 +131,9 @@ class CrewHeader extends StatelessWidget {
   }
 
   ImageProvider _getBackgroundImageProvider() {
-    if (crew.jollyRogerUrl != null && crew.jollyRogerUrl!.isNotEmpty) {
+    if (isLoadableImageUrl(crew.jollyRogerUrl)) {
       return NetworkImage(crew.jollyRogerUrl!);
-    } else if (crew.boatImageUrl != null && crew.boatImageUrl!.isNotEmpty) {
+    } else if (isLoadableImageUrl(crew.boatImageUrl)) {
       return NetworkImage(crew.boatImageUrl!);
     } else {
       return const AssetImage('assets/logo/splash_logo.png');

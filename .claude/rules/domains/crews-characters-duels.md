@@ -49,7 +49,10 @@ and the ARBs.
 - Crew name ≥ 3 characters. `captain`/`viceCaptain` store names, not ids.
 - Firestore rule: any signed-in user can read crews (public listing); only the owner
   (`userId`, legacy `ownerId`) can update or delete one (`firebase.md`).
-- Images come from `ICrewImageService` (Gemini) with a placeholder fallback.
+- Images come from `ICrewImageService` (Gemini). When it returns nothing the
+  service yields `null` and `CrewImageCubit` keeps the previous image; there is
+  no fallback URL. Renderers show a local placeholder for an empty URL or one on
+  the dead `via.placeholder.com` host (`isLoadableImageUrl`).
 - BLoCs: `ListCrewsBloc`, `CrewDetailsBloc` (`registerFactoryParam` with the crew;
   owns delete / add member / ownership via `IAuthService`), `CreateCrewBloc`
   (`registerFactoryParam` with `userId`), `EditCrewBloc`, `CrewImageCubit` (shared
@@ -65,7 +68,9 @@ and the ARBs.
 ## Custom characters (Firestore `custom_characters`)
 
 - Owner-only (strict rule). At most **3 occupations**. Age and `signo` are derived
-  from `birthDate`. Placeholder image when none is given.
+  from `birthDate`. `image` is `''` when none is given; cards and details show a
+  local placeholder for `''` or a `via.placeholder.com` URL left by older
+  versions, and the edit form clears such a URL instead of re-saving it.
 - Deleting a character **cascades**: removed from crews through
   `removeMemberFromCrew`, which also clears captain/vice-captain.
 - Renaming a character (`updateCustomCharacter`) updates its copy in the crew

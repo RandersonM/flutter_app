@@ -52,14 +52,15 @@ class Constants {
     }
   }
 
+  /// Bounties are stored as display strings (`'3,000,000,000'`, `'1.500.000'`),
+  /// so every digit counts and any separator is dropped. Non-numeric is 0.
+  static int parseBounty(String raw) =>
+      int.tryParse(raw.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+
   /// Formats bounty value with currency mask
   /// Examples: 1000 -> 1,000 | 1000000 -> 1,000,000 | 1000000000 -> 1,000,000,000
   static String formatBounty(String bounty) {
-    // Remove any non-digit characters and convert to int
-    final cleanBounty = bounty.replaceAll(RegExp(r'[^\d]'), '');
-    if (cleanBounty.isEmpty) return '0';
-
-    final number = int.tryParse(cleanBounty) ?? 0;
+    final number = parseBounty(bounty);
 
     // Format with commas for thousands separators
     final formatted = number.toString().replaceAllMapped(

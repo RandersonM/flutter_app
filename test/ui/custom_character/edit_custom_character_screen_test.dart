@@ -115,6 +115,36 @@ void main() {
   }
 
   group('EditCustomCharacterScreen behaviour', () {
+    testWidgets('clears a dead placeholder image url instead of re-saving it', (
+      tester,
+    ) async {
+      when(() => devilFruits.fetchAll()).thenAnswer((_) async => []);
+      when(() => crews.getUserCrews()).thenAnswer((_) async => []);
+      final legacy = luffy.copyWith(
+        image: 'https://via.placeholder.com/300x400/FF6B6B/FFFFFF?text=Luffy',
+      );
+
+      await tester.pumpWidget(
+        getTestableWidget(EditCustomCharacterScreen(character: legacy)),
+      );
+      await tester.pump();
+
+      final update = find.text('Update');
+      await tester.ensureVisible(update);
+      await tester.tap(update);
+      await tester.pump();
+
+      final saved =
+          verify(
+                () => characters.updateCustomCharacter('luffy', captureAny()),
+              ).captured.single
+              as CustomCharacterModel;
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(saved.image, '');
+      expect(find.textContaining('via.placeholder.com'), findsNothing);
+    });
+
     testWidgets(
       'keeps the fruit and crew when the loaded options do not list them',
       (tester) async {

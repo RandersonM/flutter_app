@@ -17,10 +17,10 @@ class CrewStatistics extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    final totalBounty = _calculateTotalBounty();
+    final totalBounty = crew.totalBounty.toDouble();
     final averageBounty = crew.members.isNotEmpty
-        ? (totalBounty / crew.members.length).toStringAsFixed(0)
-        : '0';
+        ? (totalBounty / crew.members.length).roundToDouble()
+        : 0.0;
 
     final statistics = [
       StatisticData(
@@ -35,7 +35,7 @@ class CrewStatistics extends StatelessWidget {
       ),
       StatisticData(
         label: AppLocalizations.of(context)!.averageBountyLabel,
-        value: Constants.formatAbbreviateBounty(double.parse(averageBounty)),
+        value: Constants.formatAbbreviateBounty(averageBounty),
         icon: PhosphorIconsRegular.trendUp,
       ),
       StatisticData(
@@ -53,15 +53,5 @@ class CrewStatistics extends StatelessWidget {
       borderRadius: 16.0,
       elevation: 2.0,
     );
-  }
-
-  double _calculateTotalBounty() {
-    double total = 0;
-    for (final member in crew.members) {
-      final bounty =
-          double.tryParse(member.bounty.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0;
-      total += bounty;
-    }
-    return total;
   }
 }

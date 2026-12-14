@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:opfan/shared/utils/constants.dart';
 
 /// Role keys arrive as `viceCaptain`, `vice-captain` or `vice captain`.
 String _roleKey(String? role) =>
@@ -21,6 +22,8 @@ class CrewMember {
     this.role,
     required this.bounty,
   });
+
+  int get bountyValue => Constants.parseBounty(bounty);
 
   bool get isCaptain => _roleKey(role) == 'captain';
   bool get isViceCaptain => _roleKey(role) == 'vicecaptain';
@@ -113,6 +116,9 @@ class CrewModel {
     }
     return roles;
   }
+
+  int get totalBounty =>
+      members.fold(0, (total, member) => total + member.bountyValue);
 
   Map<String, dynamic> toFirestore() {
     return {
