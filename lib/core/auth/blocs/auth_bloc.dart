@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:opfan/core/errors/app_exceptions.dart';
 import 'package:opfan/core/services/index.dart';
 import 'package:opfan/core/middleware/user_name_middleware.dart';
 import 'package:opfan/core/auth/models/user_model.dart';
@@ -211,6 +212,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthDeleteAccount event,
     Emitter<AuthState> emit,
   ) async {
+    final previous = state;
     try {
       emit(const AuthDeletingAccount());
 
@@ -220,11 +222,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(const AuthUnauthenticated());
     } catch (e) {
       debugPrint('AuthBloc: Error deleting account - $e');
-      emit(
-        const AuthError(message: 'Account deletion failed. Please try again.'),
-      );
+      emit(AuthDeleteAccountFailed(_deleteAccountFailure(e)));
+      final storedUser = _authService.currentUser;
+      if (!_authService.isAuthenticated) {
+        emit(const AuthUnauthenticated());
+      } else {
+        emit(storedUser != null ? _signedInState(storedUser) : previous);
+      }
     }
   }
+
+  AuthDeleteAccountFailure _deleteAccountFailure(Object error) =>
+      switch (error) {
+        CancelledByUserException() => AuthDeleteAccountFailure.cancelled,
+        RecentSignInRequiredException() => AuthDeleteAccountFailure.signInAgain,
+        _ => AuthDeleteAccountFailure.unknown,
+      };
 
   Future<void> _onAuthCheckStatus(
     AuthCheckStatus event,

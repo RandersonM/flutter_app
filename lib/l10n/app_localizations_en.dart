@@ -3170,4 +3170,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileUpdateFailed =>
       'Couldn\'t save your profile. Please try again.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountSubtitle =>
+      'Permanently remove your account and data';
+
+  @override
+  String get deleteAccountDialogTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountDialogBody =>
+      'This permanently deletes your OpFan account, your body profile, your crews and custom characters, your goals and workout assessments, and the Nami and Vegapunk data stored on this device. This cannot be undone.';
+
+  @override
+  String get deleteAccountReauthNote =>
+      'You\'ll be asked to sign in with Google again to confirm it\'s you.';
+
+  @override
+  String get deleteAccountConfirmationWord => 'DELETE';
+
+  @override
+  String deleteAccountTypeToConfirm(String word) {
+    return 'Type $word to confirm';
+  }
+
+  @override
+  String get deleteAccountConfirmButton => 'Delete my account';
+
+  @override
+  String get deleteAccountCancelled => 'Account deletion cancelled.';
+
+  @override
+  String get deleteAccountSignInAgain =>
+      'Sign in again with the same Google account, then try deleting it again.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Couldn\'t delete your account. Please try again.';
 }

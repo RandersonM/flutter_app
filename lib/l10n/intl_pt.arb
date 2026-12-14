@@ -4082,5 +4082,16 @@
   "openExternalLinkTitle": "Abrir link externo?",
   "openExternalLinkMessage": "Este link veio de uma resposta da IA e abre fora do app:\n{url}",
   "openExternalLinkAction": "Abrir",
-  "profileUpdateFailed": "Não foi possível salvar seu perfil. Tente novamente."
+  "profileUpdateFailed": "Não foi possível salvar seu perfil. Tente novamente.",
+  "deleteAccount": "Excluir conta",
+  "deleteAccountSubtitle": "Remover sua conta e seus dados para sempre",
+  "deleteAccountDialogTitle": "Excluir sua conta?",
+  "deleteAccountDialogBody": "Isso exclui para sempre sua conta no OpFan, seu perfil corporal, suas tripulações e personagens, suas metas e avaliações de treino, e os dados da Nami e do Vegapunk guardados neste aparelho. Não dá para desfazer.",
+  "deleteAccountReauthNote": "Você vai entrar com o Google de novo para confirmar que é você.",
+  "deleteAccountConfirmationWord": "EXCLUIR",
+  "deleteAccountTypeToConfirm": "Digite {word} para confirmar",
+  "deleteAccountConfirmButton": "Excluir minha conta",
+  "deleteAccountCancelled": "Exclusão da conta cancelada.",
+  "deleteAccountSignInAgain": "Entre de novo com a mesma conta Google e tente excluir outra vez.",
+  "deleteAccountFailed": "Não foi possível excluir sua conta. Tente novamente."
 }

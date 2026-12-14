@@ -95,3 +95,16 @@ class AuthDeletingAccount extends AuthState {
 class AuthAccountDeleted extends AuthState {
   const AuthAccountDeleted();
 }
+
+/// Account deletion failed. The user stays signed in: the previous signed-in
+/// state follows right after, and the screen that asked shows the failure.
+class AuthDeleteAccountFailed extends AuthState {
+  const AuthDeleteAccountFailed(this.failure);
+
+  final AuthDeleteAccountFailure failure;
+
+  @override
+  List<Object?> get props => [failure];
+}
+
+enum AuthDeleteAccountFailure { cancelled, signInAgain, unknown }

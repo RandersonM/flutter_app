@@ -11,6 +11,7 @@ import 'package:opfan/core/auth/models/user_model.dart';
 import 'package:opfan/core/theme/bloc/theme_cubit.dart';
 import 'package:opfan/core/theme/bloc/theme_state.dart';
 import 'package:opfan/core/locale/bloc/locale_cubit.dart';
+import 'package:opfan/features/profile/presentation/widgets/delete_account_dialog.dart';
 import 'package:opfan/l10n/app_localizations.dart';
 import 'package:opfan/shared/utils/constants.dart';
 import 'package:opfan/shared/utils/app_routes.dart';
@@ -38,6 +39,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
     );
+  }
+
+  void _showDeleteAccountFailure(AuthDeleteAccountFailure failure) {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final message = switch (failure) {
+      AuthDeleteAccountFailure.cancelled => l10n.deleteAccountCancelled,
+      AuthDeleteAccountFailure.signInAgain => l10n.deleteAccountSignInAgain,
+      AuthDeleteAccountFailure.unknown => l10n.deleteAccountFailed,
+    };
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -172,6 +186,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   );
                 },
               ),
+              _DeleteAccountItem(onFailure: _showDeleteAccountFailure),
             ],
           ),
 
@@ -351,6 +366,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
       subtitle: Text(subtitle),
       trailing: const AppIcon(PhosphorIconsRegular.caretRight),
       onTap: onTap,
+    );
+  }
+}
+
+class _DeleteAccountItem extends StatelessWidget {
+  const _DeleteAccountItem({required this.onFailure});
+
+  final ValueChanged<AuthDeleteAccountFailure> onFailure;
+
+  Future<void> _open(BuildContext context) async {
+    final failure = await DeleteAccountDialog.show(context);
+    if (failure != null) onFailure(failure);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final error = Theme.of(context).colorScheme.error;
+    return ListTile(
+      leading: AppIcon(PhosphorIconsRegular.trash, color: error),
+      title: Text(
+        l10n.deleteAccount,
+        style: TextStyle(fontWeight: FontWeight.w500, color: error),
+      ),
+      subtitle: Text(l10n.deleteAccountSubtitle),
+      trailing: AppIcon(PhosphorIconsRegular.caretRight, color: error),
+      onTap: () => _open(context),
     );
   }
 }

@@ -342,25 +342,57 @@ class AuthService implements IAuthService {
 
   /// Firestore data goes first: once the Auth user is gone the rules deny
   /// every delete. Signing in again first keeps `user.delete()` from failing
-  /// with `requires-recent-login` after the data is already erased.
+  /// with `requires-recent-login` after the data is already erased. Once the
+  /// Auth user is deleted the account is gone whatever happens next, so the
+  /// local clean-up is best-effort and never reported as a failed deletion.
   @override
   Future<void> deleteAccount() async {
-    try {
-      final User? user = _firebaseAuth.currentUser;
-      if (user == null) return;
-      final uid = user.uid;
+    final User? user = _firebaseAuth.currentUser;
+    if (user == null) {
+      await _clearUser();
+      throw const NotSignedInException();
+    }
+    final uid = user.uid;
 
+    try {
       await _reauthenticateWithGoogle(user);
       await _userDataEraser.eraseRemoteData(uid);
       await user.delete();
-      await _storage.deleteUserData(uid);
-      await _googleSignIn.signOut();
-      await _clearUser();
+    } on FirebaseAuthException catch (e) {
+      debugPrint('AuthService: Error deleting account - ${e.code}');
+      if (_recentSignInCodes.contains(e.code)) {
+        throw const RecentSignInRequiredException();
+      }
+      rethrow;
     } catch (e) {
       debugPrint('AuthService: Error deleting account - $e');
       rethrow;
     }
+
+    await _cleanUpDeletedAccount(uid);
   }
+
+  Future<void> _cleanUpDeletedAccount(String uid) async {
+    try {
+      await _storage.deleteUserData(uid);
+    } catch (e) {
+      debugPrint('AuthService: local data of deleted account not erased - $e');
+    }
+    try {
+      await _googleSignIn.signOut();
+    } catch (e) {
+      debugPrint('AuthService: Google sign-out after deletion failed - $e');
+    }
+    try {
+      await _clearUser();
+    } catch (e) {
+      debugPrint(
+        'AuthService: cached user of deleted account not cleared - $e',
+      );
+    }
+  }
+
+  static const _recentSignInCodes = {'requires-recent-login', 'user-mismatch'};
 
   Future<void> _reauthenticateWithGoogle(User user) async {
     final googleUser = await _googleSignIn.signIn();

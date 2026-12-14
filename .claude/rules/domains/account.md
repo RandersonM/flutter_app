@@ -32,11 +32,28 @@ paths:
 - `deleteAccount` signs in with Google again, erases the user's Firestore
   documents (`IUserDataEraser`), deletes the Auth user, then the local boxes and
   RAG databases. Firestore goes first because the rules deny deletes once the
-  Auth user is gone. No screen dispatches `AuthDeleteAccount` yet.
+  Auth user is gone. A `FirebaseAuthException` `requires-recent-login` or
+  `user-mismatch` (another Google account picked) becomes
+  `RecentSignInRequiredException`; backing out of the Google picker is
+  `CancelledByUserException`; no Firebase user is `NotSignedInException`
+  (the cache is cleared first). Once the Auth user is deleted the account is
+  gone whatever happens next, so the local wipe, the Google sign-out and the
+  cache clear are best-effort (logged, never thrown).
+- The profile screen's "Delete account" entry opens `DeleteAccountDialog`
+  (`lib/features/profile/presentation/widgets/`): the user types the localized
+  confirmation word, the dialog dispatches `AuthDeleteAccount` and closes on
+  `AccountDeleted` or `DeleteAccountFailed` (returning the failure, which the
+  profile screen shows as a snackbar; the dialog cannot be popped while
+  `DeletingAccount`). A refused deletion never reaches `AuthError`: the bloc
+  emits `DeleteAccountFailed(failure)` then, while `IAuthService.isAuthenticated`
+  still holds (cache and Firebase user), the signed-in state rebuilt from
+  `currentUser`; otherwise `Unauthenticated`, so a failure after the Auth user
+  is gone lands on Login. `AppWrapper` keeps the current root through
+  `DeletingAccount`/`DeleteAccountFailed`.
 - `AuthBloc` (`lib/core/auth/blocs/`) is a global lazy singleton. States: `Initial`,
   `Loading`, `Authenticated(user, isFirstLogin)`, `NeedsOnboarding`,
   `Unauthenticated`, `Error`, `ProfileUpdating/Updated/UpdateFailed`,
-  `DeletingAccount`, `AccountDeleted`. Every path that signs a user in (start, sign-in, Firebase
+  `DeletingAccount`, `AccountDeleted`, `DeleteAccountFailed(failure)`. Every path that signs a user in (start, sign-in, Firebase
   status change) picks `Authenticated` or `NeedsOnboarding` from
   `isProfileComplete`; a status change — or a sign-in call that returns late —
   for the uid already in the state is ignored, because Firebase replays the
@@ -53,8 +70,9 @@ paths:
   (`lib/shared/widgets/organisms/`).
 - `AppWrapper` (`lib/core/auth/app_wrapper.dart`) is the root switch on `AuthState`:
   Splash → Home / Onboarding / Login / Error. Splash never navigates. Its
-  `buildWhen` skips `ProfileUpdating/Updated/UpdateFailed`, so a profile save
-  keeps the current root instead of falling to Splash.
+  `buildWhen` skips `ProfileUpdating/Updated/UpdateFailed` and
+  `DeletingAccount/DeleteAccountFailed`, so a profile save or a refused
+  deletion keeps the current root instead of falling to Splash.
 - **Guest mode exists:** login offers "skip for now"; public routes must work signed out.
 - Leaving a session (sign-out, account deletion, revoked session) always lands
   on Login with an empty stack: `SignedOutRedirect` (in `MaterialApp.builder`)
@@ -120,7 +138,8 @@ screen goes. Dispatches `AuthProfileBodyUpdated` — no bloc of its own.
 ## Profile
 
 `/profile` (private): sign-out, theme and language switches (`ThemeCubit`,
-`LocaleCubit`), and "edit body profile" (pushes `/onboarding` with the user).
+`LocaleCubit`), "edit body profile" (pushes `/onboarding` with the user) and
+"delete account" (see Auth above; required by the App Store).
 
 The body profile feeds Zoro, Sanji and Vegapunk's `getUserProfile` tool — changing
 its fields affects all three.
